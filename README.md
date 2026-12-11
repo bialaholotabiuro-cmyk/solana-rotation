@@ -31,7 +31,7 @@ npm test
 
 Without a key, `npm run refresh` still works (markets, categories, trending pools) but is slower and skips on-chain DEX volume and the 35-day history. The site is static: `docs/` reads `docs/data/latest.json`, so the API key never reaches the browser.
 
-**Daily refresh:** `.github/workflows/refresh.yml` runs every day at 06:15 UTC and commits a new snapshot, if the repository secret `COINGECKO_API_KEY` is set (Settings → Secrets → Actions). Without the secret it skips.
+**Daily refresh (optional):** `ci/refresh.yml` is a ready GitHub Actions workflow that runs every day at 06:15 UTC and commits a new snapshot. To turn it on, copy it to `.github/workflows/refresh.yml` and add the repository secret `COINGECKO_API_KEY` (Settings → Secrets → Actions). Without the secret it skips.
 
 Outputs of each run:
 | file | what |
