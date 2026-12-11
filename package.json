@@ -1,0 +1,15 @@
+{
+  "name": "solana-rotation",
+  "version": "0.1.0",
+  "description": "Solana narrative rotation dashboard and weekly note, built on CoinGecko API data",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "refresh": "node scripts/fetch.mjs",
+    "rebuild": "node scripts/rebuild.mjs",
+    "test": "node --test test/*.test.mjs",
+    "serve": "python3 -m http.server 8080 --directory docs"
+  }
+}
