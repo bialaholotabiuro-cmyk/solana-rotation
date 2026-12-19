@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { renderAllArtSvgs, SCENES, TITLES } from "../src/lib/art/render";
+
+const REQUIRED = [
+  "Are You Winning, Son?",
+  "Why Are You Gay?",
+  "This Is Fine",
+  "He Bought? Dump It",
+  "First Time?",
+  "Clown Makeup Complete",
+  "Hide the Pain Holder",
+  "Sir, This Is a Wendy's",
+  "Galaxy Brain Exit",
+  "Task Failed Successfully",
+  "I Am Never Financially Recovering",
+  "Wojak at 3 AM",
+  "Stonks (Not)",
+  "Shut Up and Take My SOL",
+  "One Does Not Simply Take Profit",
+  "Exit Liquidity",
+  "3-Minute Paper Hands",
+  "Buy High, Sell Cry",
+  "Millisecond Sniper",
+  "Zero Trades, Zero Losses",
+  "0.001 SOL Dreamer",
+  "Touch Grass Champion",
+];
+
+test("catalog has exactly 200 unique titles, ids, and visual keys", () => {
+  assert.equal(TITLES.length, 200);
+  assert.equal(SCENES.length, 200);
+  assert.equal(new Set(TITLES.map((title) => title.id)).size, 200);
+  assert.equal(new Set(TITLES.map((title) => title.title)).size, 200);
+  assert.equal(new Set(SCENES.map((scene) => scene.visualKey)).size, 200);
+  assert.equal(new Set(SCENES.map((scene) => scene.titleId)).size, 200);
+});
+
+test("required meme and archetype titles are present", () => {
+  const names = new Set(TITLES.map((title) => title.title));
+  for (const title of REQUIRED) {
+    assert.equal(names.has(title), true, `missing ${title}`);
+  }
+});
+
+test("every title has a distinct SVG composition", () => {
+  const svgs = renderAllArtSvgs();
+  assert.equal(svgs.length, 200);
+  const hashes = svgs.map((svg) => createHash("sha256").update(svg).digest("hex"));
+  assert.equal(new Set(hashes).size, 200);
+  for (const svg of svgs) {
+    assert.match(svg, /<svg /);
+    assert.ok(svg.length > 800, "illustration should be a real scene, not a stub");
+  }
+});
