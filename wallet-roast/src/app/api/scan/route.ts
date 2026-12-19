@@ -44,10 +44,9 @@ export async function GET(request: NextRequest) {
       sharePath: `/wallet/${wallet}`,
     };
     return NextResponse.json(result);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Scan failed";
+  } catch {
     return NextResponse.json(
-      { error: "The chain scan hit a public RPC limit or timeout. Try again in a moment.", detail: message },
+      { error: "The chain scan hit a public RPC limit or timeout. Try again in a moment." },
       { status: 502 },
     );
   }

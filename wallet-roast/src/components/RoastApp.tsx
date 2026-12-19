@@ -147,8 +147,8 @@ export function RoastApp({ initialWallet = "" }: { initialWallet?: string }) {
 
       {result && (
         <>
-          <section className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">
-            <article className={`foil self-start overflow-hidden rounded-[28px] p-4 ${aspect === "square" ? "mx-auto w-full max-w-[560px]" : ""}`}>
+          <section className="mt-6 grid items-start gap-4 lg:grid-cols-[1.4fr_0.8fr]">
+            <article className={`foil h-fit overflow-hidden rounded-[28px] p-4 ${aspect === "square" ? "mx-auto w-full max-w-[560px]" : ""}`}>
               <div className="mb-3 flex items-center justify-between text-xs uppercase tracking-[0.2em] text-slate-400">
                 <span>Solana Wallet Roast</span>
                 <span>{result.title.rarity}</span>

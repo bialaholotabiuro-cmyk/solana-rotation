@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { renderAllArtSvgs, SCENES, TITLES } from "../src/lib/art/render";
+import { missingRecipeIds } from "../src/lib/art/compose";
+import { renderAllArtSvgs, renderRoastArtSvg, SCENES, TITLES } from "../src/lib/art/render";
+import { SIGNATURE_IDS } from "../src/lib/art/signatures";
 
 const REQUIRED = [
   "Are You Winning, Son?",
@@ -44,6 +46,24 @@ test("required meme and archetype titles are present", () => {
   }
 });
 
+test("flagship titles render recognizable meme scenes", () => {
+  assert.ok(SIGNATURE_IDS.length >= 30);
+  assert.match(renderRoastArtSvg("are-you-winning-son"), /Are ya winning, son\?/);
+  assert.match(renderRoastArtSvg("this-is-fine"), /THIS IS FINE/);
+  assert.match(renderRoastArtSvg("he-bought-dump-it"), /DUMP IT/);
+  assert.match(renderRoastArtSvg("why-are-you-gay"), /WHY\?/);
+  assert.match(renderRoastArtSvg("sir-this-is-a-wendys"), /Wendy/);
+  assert.match(renderRoastArtSvg("inside-info-suspect"), /SEC\?/);
+  assert.match(renderRoastArtSvg("mev-sandwich-filling"), /MEV BOT/);
+  assert.match(renderRoastArtSvg("toilet-trader"), /TOILET TRADER/);
+  assert.match(renderRoastArtSvg("knife-catcher"), /KNIFE CATCHER/);
+  assert.match(renderRoastArtSvg("distracted-boyfriend-chart"), /DISTRACTED BY THE CHART/);
+});
+
+test("every non-signature title has a bespoke comic recipe", () => {
+  assert.deepEqual(missingRecipeIds(TITLES.map((title) => title.id)), []);
+});
+
 test("every title has a distinct SVG composition", () => {
   const svgs = renderAllArtSvgs();
   assert.equal(svgs.length, 200);
@@ -51,6 +71,7 @@ test("every title has a distinct SVG composition", () => {
   assert.equal(new Set(hashes).size, 200);
   for (const svg of svgs) {
     assert.match(svg, /<svg /);
-    assert.ok(svg.length > 800, "illustration should be a real scene, not a stub");
+    assert.ok(svg.length > 1800, "illustration should be a rich comic scene, not a stub");
+    assert.doesNotMatch(svg, /<ellipse cx="110" cy="108" rx="52" ry="58"/);
   }
 });
