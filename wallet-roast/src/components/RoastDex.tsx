@@ -67,7 +67,7 @@ export function RoastDex({ open, onClose }: { open: boolean; onClose: () => void
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {filtered.map((title) => (
             <article key={title.id} className="rounded-2xl border border-white/10 bg-black/25 p-3">
-              <RoastArt titleId={title.id} className="overflow-hidden rounded-xl [&_svg]:h-auto [&_svg]:w-full" />
+              <RoastArt titleId={title.id} title={title.title} rarity={title.rarity} lazy className="rounded-xl" />
               <p className="mt-2 text-[10px] uppercase tracking-[0.18em] text-slate-400">{title.rarity} · {title.category}</p>
               <h3 className="font-[Bebas_Neue] text-2xl leading-none">{title.title}</h3>
             </article>

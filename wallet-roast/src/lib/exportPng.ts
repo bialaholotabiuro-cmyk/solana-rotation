@@ -1,15 +1,21 @@
+import { roastArtSrc } from "@/lib/art/asset";
+import { renderRoastArtSvg } from "@/lib/art/render";
 import { CARD_SIZES, buildCardSvg } from "@/lib/card";
 import type { CardAspect, CardVariant, RoastResult } from "@/lib/types";
 
 let fontCssPromise: Promise<string> | null = null;
 
-async function fontToBase64(path: string): Promise<string> {
-  const response = await fetch(path);
-  const buffer = await response.arrayBuffer();
+async function bytesToBase64(buffer: ArrayBuffer): Promise<string> {
   const bytes = new Uint8Array(buffer);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary);
+}
+
+async function fontToBase64(path: string): Promise<string> {
+  const response = await fetch(path);
+  const buffer = await response.arrayBuffer();
+  return bytesToBase64(buffer);
 }
 
 async function loadFontCss(): Promise<string> {
@@ -28,13 +34,25 @@ async function loadFontCss(): Promise<string> {
   return fontCssPromise;
 }
 
+async function loadArtHref(titleId: string): Promise<string> {
+  try {
+    const response = await fetch(roastArtSrc(titleId));
+    if (!response.ok) throw new Error("art missing");
+    const buffer = await response.arrayBuffer();
+    return `data:image/webp;base64,${await bytesToBase64(buffer)}`;
+  } catch {
+    const svg = renderRoastArtSvg(titleId, 768);
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+}
+
 export async function renderCardPng(
   result: RoastResult,
   variant: CardVariant,
   aspect: CardAspect,
 ): Promise<Blob> {
-  const fontCss = await loadFontCss();
-  const svg = buildCardSvg(result, variant, aspect, fontCss);
+  const [fontCss, artHref] = await Promise.all([loadFontCss(), loadArtHref(result.title.id)]);
+  const svg = buildCardSvg(result, variant, aspect, fontCss, artHref);
   const { width, height } = CARD_SIZES[aspect];
   const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);

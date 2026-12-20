@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { missingRecipeIds } from "../src/lib/art/compose";
 import { renderAllArtSvgs, renderRoastArtSvg, SCENES, TITLES } from "../src/lib/art/render";
 import { SIGNATURE_IDS } from "../src/lib/art/signatures";
@@ -62,6 +64,17 @@ test("flagship titles render recognizable meme scenes", () => {
 
 test("every non-signature title has a bespoke comic recipe", () => {
   assert.deepEqual(missingRecipeIds(TITLES.map((title) => title.id)), []);
+});
+
+test("every title has a matching hyperrealistic webp artwork", () => {
+  const artDir = join(process.cwd(), "public/roast-art");
+  const files = readdirSync(artDir).filter((name) => name.endsWith(".webp"));
+  assert.equal(files.length, 200);
+  for (const title of TITLES) {
+    const file = join(artDir, `${title.id}.webp`);
+    assert.equal(existsSync(file), true, `missing artwork for ${title.id}`);
+    assert.ok(statSync(file).size > 10_000, `artwork too small for ${title.id}`);
+  }
 });
 
 test("every title has a distinct SVG composition", () => {

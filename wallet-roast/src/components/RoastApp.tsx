@@ -148,13 +148,18 @@ export function RoastApp({ initialWallet = "" }: { initialWallet?: string }) {
       {result && (
         <>
           <section className="mt-6 grid items-start gap-4 lg:grid-cols-[1.4fr_0.8fr]">
-            <article className={`foil h-fit overflow-hidden rounded-[28px] p-4 ${aspect === "square" ? "mx-auto w-full max-w-[560px]" : ""}`}>
+            <article className={`foil h-fit overflow-hidden rounded-[28px] p-4 ${aspect === "square" || variant === "meme" ? "mx-auto w-full max-w-[640px]" : ""}`}>
               <div className="mb-3 flex items-center justify-between text-xs uppercase tracking-[0.2em] text-slate-400">
                 <span>Solana Wallet Roast</span>
                 <span>{result.title.rarity}</span>
               </div>
-              <div className={`grid gap-4 ${aspect === "landscape" ? "md:grid-cols-[0.9fr_1.1fr]" : ""}`}>
-                <RoastArt titleId={result.title.id} className="overflow-hidden rounded-3xl [&_svg]:h-auto [&_svg]:w-full" />
+              <div className={`grid gap-4 ${aspect === "landscape" && variant !== "meme" ? "md:grid-cols-[1.15fr_0.85fr]" : ""}`}>
+                <RoastArt
+                  titleId={result.title.id}
+                  title={result.title.title}
+                  rarity={result.title.rarity}
+                  className={variant === "meme" || aspect === "square" ? "mx-auto w-full" : ""}
+                />
                 <div className="flex flex-col justify-center">
                   <h2 className="font-[Bebas_Neue] text-5xl leading-none sm:text-6xl">{result.title.title}</h2>
                   {variant === "classic" && (
