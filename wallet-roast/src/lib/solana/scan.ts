@@ -1,4 +1,6 @@
-import { getSolUsdPrice, getTokenMarkets, SOL_MINT, type TokenMarket } from "@/lib/solana/prices";
+import { getSolUsdPrice, getTokenMarkets, getTokenMetadata, SOL_MINT, type TokenMarket } from "@/lib/solana/prices";
+import { getOnChainTokenMetadata } from "@/lib/solana/metadata";
+import { shortMint } from "@/lib/graveyard";
 import { mapPool, rpcCall } from "@/lib/solana/rpc";
 import type { GraveyardCoin, TradeHighlight, WalletMetrics } from "@/lib/types";
 
@@ -220,7 +222,7 @@ function median(values: number[]): number | null {
 
 function symbolFor(mint: string, markets: Map<string, TokenMarket>): string {
   const symbol = markets.get(mint)?.symbol;
-  return symbol && symbol.length > 0 ? symbol : `${mint.slice(0, 4)}…`;
+  return symbol && symbol.length > 0 ? symbol : shortMint(mint);
 }
 
 export async function scanWallet(address: string): Promise<WalletMetrics> {
@@ -230,6 +232,7 @@ export async function scanWallet(address: string): Promise<WalletMetrics> {
   const now = Math.floor(Date.now() / 1000);
   const methodology = [
     "Read-only scan using public Solana RPC and public price APIs. No wallet connection.",
+    "Graveyard coins are labeled from DexScreener, Jupiter token search, and on-chain Metaplex or Token-2022 metadata.",
     "PnL is estimated from parsed swaps in the scanned window using FIFO lots and current public prices.",
     "If history exceeds free RPC limits, metrics cover the scanned transactions only.",
   ];
@@ -361,8 +364,8 @@ export async function scanWallet(address: string): Promise<WalletMetrics> {
     if (dead) {
       graveyard.push({
         mint: holding.mint,
-        symbol: market?.symbol || `${holding.mint.slice(0, 4)}…`,
-        name: market?.name || "Unknown token",
+        symbol: market?.symbol || "",
+        name: market?.name || "",
         amount: holding.amount,
         valueUsd,
         reason:
@@ -373,6 +376,32 @@ export async function scanWallet(address: string): Promise<WalletMetrics> {
               : "Thin or missing liquidity",
       });
     }
+  }
+  const unresolved = graveyard
+    .filter((coin) => !coin.symbol || !coin.name)
+    .map((coin) => coin.mint);
+  if (unresolved.length > 0) {
+    const metadata = await getTokenMetadata(unresolved);
+    for (const coin of graveyard) {
+      const row = metadata.get(coin.mint);
+      if (!coin.symbol && row?.symbol) coin.symbol = row.symbol;
+      if (!coin.name && row?.name) coin.name = row.name;
+    }
+  }
+  const stillMissing = graveyard
+    .filter((coin) => !coin.symbol || !coin.name)
+    .map((coin) => coin.mint);
+  if (stillMissing.length > 0) {
+    const onChain = await getOnChainTokenMetadata(stillMissing);
+    for (const coin of graveyard) {
+      const row = onChain.get(coin.mint);
+      if (!coin.symbol && row?.symbol) coin.symbol = row.symbol;
+      if (!coin.name && row?.name) coin.name = row.name;
+    }
+  }
+  for (const coin of graveyard) {
+    if (!coin.symbol) coin.symbol = shortMint(coin.mint);
+    if (!coin.name) coin.name = coin.symbol;
   }
   if (holdings.length > pricedHoldingsList.length) {
     methodology.push(

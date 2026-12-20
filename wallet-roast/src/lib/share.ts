@@ -1,9 +1,9 @@
 import type { RoastResult } from "@/lib/types";
 import { shareCaption } from "@/lib/card";
+import { BRAND_NAME, brandWalletUrl } from "@/lib/brand";
 
 export function roastUrl(address: string): string {
-  if (typeof window === "undefined") return `/wallet/${address}`;
-  return `${window.location.origin}/wallet/${address}`;
+  return brandWalletUrl(address);
 }
 
 export function shareText(result: RoastResult): string {
@@ -11,7 +11,7 @@ export function shareText(result: RoastResult): string {
 }
 
 export function xIntent(result: RoastResult): string {
-  const text = `My Solana wallet got roasted: "${result.title.title}". ${result.title.punchline}`;
+  const text = `My ${BRAND_NAME} roast: "${result.title.title}". ${result.title.punchline}`;
   const url = roastUrl(result.metrics.address);
   return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
 }
@@ -32,7 +32,7 @@ export function smsShare(result: RoastResult): string {
 }
 
 export function emailShare(result: RoastResult): string {
-  const subject = `Solana Wallet Roast: ${result.title.title}`;
+  const subject = `${BRAND_NAME}: ${result.title.title}`;
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(shareText(result))}`;
 }
 
@@ -42,7 +42,7 @@ export function whatsappShare(result: RoastResult): string {
 
 export function telegramShare(result: RoastResult): string {
   const url = roastUrl(result.metrics.address);
-  const text = `My Solana wallet got roasted: "${result.title.title}". ${result.title.punchline}`;
+  const text = `My ${BRAND_NAME} roast: "${result.title.title}". ${result.title.punchline}`;
   return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
 }
 
@@ -82,7 +82,7 @@ export function canNativeShareFile(file: File): boolean {
 export async function nativeShare(result: RoastResult, file?: File): Promise<boolean> {
   if (typeof navigator === "undefined" || typeof navigator.share !== "function") return false;
   const payload: ShareData = {
-    title: `Solana Wallet Roast: ${result.title.title}`,
+    title: `${BRAND_NAME}: ${result.title.title}`,
     text: shareText(result),
     url: roastUrl(result.metrics.address),
   };

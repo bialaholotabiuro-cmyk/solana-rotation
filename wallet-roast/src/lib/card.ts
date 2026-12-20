@@ -1,3 +1,5 @@
+import { BRAND_DOMAIN, BRAND_NAME } from "@/lib/brand";
+import { graveyardLabel } from "@/lib/graveyard";
 import { roastArtSrc } from "@/lib/art/asset";
 import { renderRoastArtSvg } from "@/lib/art/render";
 import { escapeXml } from "@/lib/art/escape";
@@ -88,6 +90,17 @@ export function buildCardSvg(
       ${statBlock("TRADES", String(metrics.tradeCount), textX, landscape ? 250 : 840)}
       ${statBlock("AVG HOLD", formatHold(metrics.avgHoldSeconds), textX + (landscape ? 0 : 280), landscape ? 340 : 840)}
       ${statBlock("GRAVEYARD", String(metrics.graveyardCount), textX, landscape ? 430 : 920)}
+      ${
+        metrics.graveyard.length
+          ? `<text x="${textX}" y="${landscape ? 522 : 1004}" fill="#e2e8f0" font-size="18" font-family="Outfit, sans-serif">${escapeXml(
+              metrics.graveyard
+                .slice(0, 3)
+                .map((coin) => graveyardLabel(coin))
+                .join(" · ")
+                .slice(0, landscape ? 42 : 54),
+            )}</text>`
+          : ""
+      }
     `;
   } else {
     body = `<text x="${landscape ? textX : width / 2}" y="${landscape ? 340 : 990}" text-anchor="${landscape ? "start" : "middle"}" fill="#e2e8f0" font-size="26" font-family="Outfit, sans-serif">${escapeXml(title.punchline)}</text>`;
@@ -115,18 +128,18 @@ export function buildCardSvg(
   </defs>
   <rect width="${width}" height="${height}" fill="url(#bg)"/>
   <rect x="16" y="16" width="${width - 32}" height="${height - 32}" rx="28" fill="none" stroke="url(#foil)" stroke-width="6"/>
-  <text x="48" y="58" fill="#94a3b8" font-size="18" font-family="Outfit, sans-serif">SOLANA WALLET ROAST</text>
+  <text x="48" y="58" fill="#94a3b8" font-size="18" font-family="Outfit, sans-serif">${BRAND_NAME.toUpperCase()}</text>
   <text x="${width - 48}" y="58" text-anchor="end" fill="${foil}" font-size="18" font-family="Outfit, sans-serif">${escapeXml(title.rarity.toUpperCase())}</text>
   <image href="${escapeXml(href)}" x="${artX}" y="${artY}" width="${artSize}" height="${artSize}" preserveAspectRatio="xMidYMid slice" clip-path="url(#artClip)"/>
   <rect x="${artX}" y="${artY}" width="${artSize}" height="${artSize}" rx="28" fill="none" stroke="url(#foil)" stroke-width="5"/>
   <text x="${landscape ? textX : width / 2}" y="${titleY}" text-anchor="${landscape ? "start" : "middle"}" fill="#f8fafc" font-size="${titleSize}" font-family="Bebas Neue, sans-serif">${escapeXml(title.title)}</text>
   ${body}
-  <text x="48" y="${height - 36}" fill="#64748b" font-size="16" font-family="Outfit, sans-serif">${escapeXml(shortenAddress(metrics.address, 6))} · read-only scan</text>
-  <text x="${width - 48}" y="${height - 36}" text-anchor="end" fill="#64748b" font-size="16" font-family="Outfit, sans-serif">${escapeXml(metrics.windowLabel.slice(0, 64))}</text>
+  <text x="48" y="${height - 36}" fill="#64748b" font-size="16" font-family="Outfit, sans-serif">${escapeXml(shortenAddress(metrics.address, 6))} · ${BRAND_DOMAIN}</text>
+  <text x="${width - 48}" y="${height - 36}" text-anchor="end" fill="#64748b" font-size="16" font-family="Outfit, sans-serif">${escapeXml(metrics.windowLabel.slice(0, 48))}</text>
 </svg>`;
 }
 
 export function shareCaption(result: RoastResult, url: string): string {
   const pnl = result.metrics.pnlUsd === null ? "PnL n/a" : formatUsdPlain(result.metrics.pnlUsd);
-  return `My Solana wallet got roasted: "${result.title.title}". ${result.title.punchline} ${pnl}. ${url}`;
+  return `My ${BRAND_NAME} roast: "${result.title.title}". ${result.title.punchline} ${pnl}. ${url}`;
 }

@@ -97,8 +97,8 @@ export async function getTokenMarkets(mints: string[]): Promise<Map<string, Toke
         if (!existing || (pair.liquidity?.usd ?? 0) > (existing.liquidityUsd ?? 0)) {
           markets.set(mint, {
             mint,
-            symbol: pair.baseToken.symbol || mint.slice(0, 4),
-            name: pair.baseToken.name || pair.baseToken.symbol || mint.slice(0, 4),
+            symbol: pair.baseToken.symbol || "",
+            name: pair.baseToken.name || pair.baseToken.symbol || "",
             priceUsd: Number.isFinite(price) ? price : null,
             liquidityUsd: pair.liquidity?.usd ?? null,
           });
@@ -110,6 +110,31 @@ export async function getTokenMarkets(mints: string[]): Promise<Map<string, Toke
   }
 
   return markets;
+}
+
+export async function getTokenMetadata(mints: string[]): Promise<Map<string, { symbol: string; name: string }>> {
+  const unique = [...new Set(mints)].slice(0, 60);
+  const metadata = new Map<string, { symbol: string; name: string }>();
+  if (unique.length === 0) return metadata;
+
+  for (let i = 0; i < unique.length; i += 50) {
+    const batch = unique.slice(i, i + 50);
+    try {
+      const rows = (await fetchJson(
+        `https://lite-api.jup.ag/tokens/v2/search?query=${batch.join(",")}`,
+      )) as Array<{ id?: string; symbol?: string; name?: string }>;
+      for (const row of rows ?? []) {
+        if (!row.id) continue;
+        const symbol = row.symbol?.trim() ?? "";
+        const name = row.name?.trim() ?? "";
+        if (symbol || name) metadata.set(row.id, { symbol, name });
+      }
+    } catch {
+      // leave unresolved mints for the shortened-address fallback
+    }
+  }
+
+  return metadata;
 }
 
 export { SOL_MINT };

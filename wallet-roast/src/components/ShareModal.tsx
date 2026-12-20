@@ -75,7 +75,7 @@ export function ShareModal({
     const blob = await renderCardPng(result, variant, aspect);
     return {
       blob,
-      file: new File([blob], `wallet-roast-${result.metrics.address.slice(0, 6)}.png`, { type: "image/png" }),
+      file: new File([blob], `mywalletrank-${result.metrics.address.slice(0, 6)}.png`, { type: "image/png" }),
     };
   }
 
@@ -83,7 +83,7 @@ export function ShareModal({
     setBusy(platform);
     try {
       const { blob } = await pngFile();
-      downloadBlob(blob, `wallet-roast-${result.metrics.address.slice(0, 6)}.png`);
+      downloadBlob(blob, `mywalletrank-${result.metrics.address.slice(0, 6)}.png`);
       await copyText(caption);
       onToast(`${platform}: card downloaded and caption copied`);
     } catch {
@@ -238,7 +238,7 @@ export function ShareModal({
                 const { blob } = await pngFile();
                 const ok = await copyPng(blob);
                 if (!ok) {
-                  downloadBlob(blob, `wallet-roast-${result.metrics.address.slice(0, 6)}.png`);
+                  downloadBlob(blob, `mywalletrank-${result.metrics.address.slice(0, 6)}.png`);
                   onToast("Clipboard blocked. PNG downloaded instead.");
                   return;
                 }

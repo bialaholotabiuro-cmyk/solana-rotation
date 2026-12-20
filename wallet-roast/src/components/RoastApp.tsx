@@ -8,6 +8,8 @@ import { DEMO_WALLETS, LOADING_STEPS } from "@/lib/demo";
 import { renderCardPng } from "@/lib/exportPng";
 import { formatHold, formatHour, formatPct, formatSol, formatUsd, formatUsdPlain } from "@/lib/format";
 import { copyPng, downloadBlob } from "@/lib/share";
+import { BRAND_DOMAIN, BRAND_NAME } from "@/lib/brand";
+import { graveyardLabel } from "@/lib/graveyard";
 import { isValidSolanaAddress, shortenAddress } from "@/lib/validate";
 import type { CardAspect, CardVariant, RoastResult } from "@/lib/types";
 
@@ -83,7 +85,7 @@ export function RoastApp({ initialWallet = "" }: { initialWallet?: string }) {
   async function downloadActive() {
     if (!result) return;
     const blob = await renderCardPng(result, variant, aspect);
-    downloadBlob(blob, `wallet-roast-${result.metrics.address.slice(0, 6)}.png`);
+    downloadBlob(blob, `mywalletrank-${result.metrics.address.slice(0, 6)}.png`);
     setToast("PNG downloaded");
   }
 
@@ -99,7 +101,8 @@ export function RoastApp({ initialWallet = "" }: { initialWallet?: string }) {
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.28em] text-emerald-300">Read-only · no wallet connect</p>
-          <h1 className="font-[Bebas_Neue] text-6xl leading-none sm:text-7xl">Solana Wallet Roast</h1>
+          <h1 className="font-[Bebas_Neue] text-6xl leading-none sm:text-7xl">{BRAND_NAME}</h1>
+          <p className="mt-1 text-sm uppercase tracking-[0.22em] text-slate-400">{BRAND_DOMAIN}</p>
           <p className="mt-2 max-w-2xl text-slate-300">
             Paste any public Solana address. We scan the chain, never ask you to connect a wallet, and mint a shareable roast card.
           </p>
@@ -150,7 +153,7 @@ export function RoastApp({ initialWallet = "" }: { initialWallet?: string }) {
           <section className="mt-6 grid items-start gap-4 lg:grid-cols-[1.4fr_0.8fr]">
             <article className={`foil h-fit overflow-hidden rounded-[28px] p-4 ${aspect === "square" || variant === "meme" ? "mx-auto w-full max-w-[640px]" : ""}`}>
               <div className="mb-3 flex items-center justify-between text-xs uppercase tracking-[0.2em] text-slate-400">
-                <span>Solana Wallet Roast</span>
+                <span>{BRAND_NAME}</span>
                 <span>{result.title.rarity}</span>
               </div>
               <div className={`grid gap-4 ${aspect === "landscape" && variant !== "meme" ? "md:grid-cols-[1.15fr_0.85fr]" : ""}`}>
@@ -184,14 +187,21 @@ export function RoastApp({ initialWallet = "" }: { initialWallet?: string }) {
                     </>
                   )}
                   {variant === "degen" && (
-                    <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-                      <div><p className="text-xs text-slate-400">Trades</p><p className="font-[Bebas_Neue] text-4xl">{result.metrics.tradeCount}</p></div>
-                      <div><p className="text-xs text-slate-400">Avg hold</p><p className="font-[Bebas_Neue] text-4xl">{formatHold(result.metrics.avgHoldSeconds)}</p></div>
-                      <div><p className="text-xs text-slate-400">Graveyard</p><p className="font-[Bebas_Neue] text-4xl">{result.metrics.graveyardCount}</p></div>
-                    </div>
+                    <>
+                      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+                        <div><p className="text-xs text-slate-400">Trades</p><p className="font-[Bebas_Neue] text-4xl">{result.metrics.tradeCount}</p></div>
+                        <div><p className="text-xs text-slate-400">Avg hold</p><p className="font-[Bebas_Neue] text-4xl">{formatHold(result.metrics.avgHoldSeconds)}</p></div>
+                        <div><p className="text-xs text-slate-400">Graveyard</p><p className="font-[Bebas_Neue] text-4xl">{result.metrics.graveyardCount}</p></div>
+                      </div>
+                      {result.metrics.graveyard.length > 0 && (
+                        <p className="mt-3 text-sm text-slate-300">
+                          {result.metrics.graveyard.slice(0, 3).map((coin) => graveyardLabel(coin)).join(" · ")}
+                        </p>
+                      )}
+                    </>
                   )}
                   {variant === "meme" && <p className="mt-4 text-xl text-slate-200">{result.title.punchline}</p>}
-                  <p className="mt-4 text-sm text-slate-400">{shortenAddress(result.metrics.address, 6)} · {result.metrics.windowLabel}</p>
+                  <p className="mt-4 text-sm text-slate-400">{shortenAddress(result.metrics.address, 6)} · {BRAND_DOMAIN}</p>
                 </div>
               </div>
             </article>
@@ -269,7 +279,7 @@ export function RoastApp({ initialWallet = "" }: { initialWallet?: string }) {
                   ) : (
                     <ul className="mt-2 space-y-1 text-sm text-slate-300">
                       {result.metrics.graveyard.map((coin) => (
-                        <li key={coin.mint}>{coin.symbol} · {coin.reason} · {coin.valueUsd === null ? "unpriced" : formatUsdPlain(coin.valueUsd)}</li>
+                        <li key={coin.mint}>{graveyardLabel(coin)} · {coin.reason}</li>
                       ))}
                     </ul>
                   )}
@@ -295,6 +305,9 @@ export function RoastApp({ initialWallet = "" }: { initialWallet?: string }) {
       )}
       <RoastDex open={dexOpen} onClose={() => setDexOpen(false)} />
       {toast && <div className="toast">{toast}</div>}
+      <footer className="mt-10 pb-4 text-sm text-slate-500">
+        {BRAND_NAME} · {BRAND_DOMAIN} · read-only Solana wallet roasts
+      </footer>
     </main>
   );
 }

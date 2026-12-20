@@ -1,4 +1,4 @@
-# Solana Wallet Roast Card
+# MyWalletRank
 
 Read-only Solana wallet roast cards for Crypto Twitter. Paste a public key, never connect a wallet.
 

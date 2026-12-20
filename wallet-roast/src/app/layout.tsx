@@ -2,8 +2,21 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Solana Wallet Roast Card",
-  description: "Paste a Solana wallet, get a brutal on-chain roast card. Read-only. No wallet connect.",
+  metadataBase: new URL("https://mywalletrank.xyz"),
+  title: "MyWalletRank",
+  description: "Paste a Solana wallet, get a brutal on-chain roast card and rank. Read-only. No wallet connect.",
+  openGraph: {
+    title: "MyWalletRank",
+    description: "Paste a Solana wallet, get a brutal on-chain roast card and rank. Read-only. No wallet connect.",
+    url: "https://mywalletrank.xyz",
+    siteName: "MyWalletRank",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MyWalletRank",
+    description: "Paste a Solana wallet, get a brutal on-chain roast card and rank. Read-only. No wallet connect.",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
